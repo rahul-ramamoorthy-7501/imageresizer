@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ResizePics.site — Fast, Private & Secure Image Resizer</title>
+    <meta name="description"
+        content="The most secure way to resize images. ResizePics.site processes your photos 100% in your browser. No server uploads, no data leaves your client.">
+    <meta name="keywords"
+        content="resize pics, image resizer, photo optimizer, online resizer, private resizer, resizepics.site">
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f9fafb;
+            --text: #111827;
+            --danger: #ef4444;
+            --border: #e5e7eb;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Header & Logo */
+        header {
+            background: white;
+            padding: 0.75rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .logo-mark {
+            background: var(--primary);
+            color: white;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            font-weight: 900;
+            font-size: 1.2rem;
+        }
+
+        .logo-text {
+            font-weight: 800;
+            font-size: 1.2rem;
+            color: #1f2937;
+            letter-spacing: -0.5px;
+        }
+
+        .privacy-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #ecfdf5;
+            color: #065f46;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid #d1fae5;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 350px;
+            background: white;
+            padding: 1.5rem;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #9ca3af;
+            margin: 1.5rem 0 0.5rem;
+            display: block;
+            letter-spacing: 0.8px;
+        }
+
+        .input-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1.2rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            color: #374151;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            ring: 2px solid #c7d2fe;
+        }
+
+        input[type="range"] {
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-box {
+            background: #f9fafb;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-val {
+            display: block;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #111827;
+        }
+
+        .stat-lbl {
+            font-size: 0.65rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Preview Pane */
+        .preview-pane {
+            flex: 1;
+            background: #f3f4f6;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            overflow: auto;
+        }
+
+        /* Improved File Upload Icon Thumbnail */
+        .empty-state {
+            text-align: center;
+            cursor: pointer;
+            padding: 4rem 2rem;
+            border: 2px dashed #d1d5db;
+            border-radius: 24px;
+            transition: all 0.3s ease;
+            max-width: 400px;
+            width: 100%;
+            background: white;
+        }
+
+        .empty-state:hover {
+            border-color: var(--primary);
+            background: #f5f3ff;
+            transform: translateY(-2px);
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            fill: none;
+            stroke: var(--primary);
+            stroke-width: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h2 {
+            margin: 0;
+            font-size: 1.3rem;
+            color: #111827;
+            font-weight: 800;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            line-height: 1.6;
+        }
+
+        .canvas-wrapper {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            display: none;
+        }
+
+        canvas {
+            max-width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 6px;
+        }
+
+        /* Actions */
+        .actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 1.5rem;
+        }
+
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 1.1rem;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+
+        .btn-main:hover {
+            background: var(--primary-hover);
+            transform: scale(1.02);
+        }
+
+        .btn-reset {
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid var(--border);
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-reset:hover {
+            background: #fee2e2;
+            color: var(--danger);
+            border-color: #fca5a5;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                height: auto;
+            }
+
+            .preview-pane {
+                min-height: 450px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <a href="/" class="brand">
+            <div class="logo-mark">R</div>
+            <div class="logo-text">ResizePics<span style="color:var(--primary)">.site</span></div>
+        </a>
+        <div class="privacy-badge">
+            <svg style="width:16px; height:16px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                </path>
+            </svg>
+            100% Private — No data leaves your client
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="stats-container">
+                <div class="stat-box"><span class="stat-val" id="origSize">-</span><span
+                        class="stat-lbl">Original</span></div>
+                <div class="stat-box"><span class="stat-val" id="newSize">-</span><span
+                        class="stat-lbl">Optimized</span></div>
+            </div>
+
+            <span class="section-title">Resize Logic</span>
+            <div class="input-card">
+                <label for="mode">Mode</label>
+                <select id="mode">
+                    <option value="pct">Percentage Scale</option>
+                    <option value="px">Specific Dimensions</option>
+                </select>
+
+                <div id="pctGroup" style="margin-top: 15px;">
+                    <label>Scaling: <span id="pctVal" style="color:var(--primary)">80</span>%</label>
+                    <input type="range" id="scaleRange" min="1" max="100" value="80">
+                </div>
+
+                <div id="pxGroup" class="hidden"
+                    style="margin-top: 15px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div><label>Width</label><input type="number" id="wPx" placeholder="Auto"></div>
+                    <div><label>Height</label><input type="number" id="hPx" placeholder="Auto"></div>
+                </div>
+            </div>
+
+            <span class="section-title">Export Settings</span>
+            <div class="input-card">
+                <label for="format">Format</label>
+                <select id="format">
+                    <option value="image/jpeg">JPEG (.jpg)</option>
+                    <option value="image/webp">WebP (.webp)</option>
+                    <option value="image/png">PNG (.png)</option>
+                </select>
+                <div id="qGroup" style="margin-top:15px;">
+                    <label>Quality: <span id="qVal" style="color:var(--primary)">80</span>%</label>
+                    <input type="range" id="quality" min="5" max="100" value="80">
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn-main" id="dlBtn">Download Image</button>
+                <button class="btn-reset" id="resetBtn">Reset All</button>
+            </div>
+        </aside>
+
+        <main class="preview-pane">
+            <div class="empty-state" id="emptyState" onclick="document.getElementById('fileInput').click()">
+                <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <h2>Drop an image to start</h2>
+                <p>High-speed resizing with 100% security. Your images stay on your computer, always.</p>
+            </div>
+
+            <div class="canvas-wrapper" id="canvasWrapper">
+                <canvas id="canvas"></canvas>
+                <div id="dimBadge"
+                    style="text-align: center; margin-top: 12px; font-size: 0.85rem; font-weight: 800; color: #4b5563; background: #f3f4f6; padding: 4px; border-radius: 6px;">
+                </div>
+            </div>
+
+            <input type="file" id="fileInput" class="hidden" accept="image/*">
+        </main>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const emptyState = document.getElementById('emptyState');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const wrapper = document.getElementById('canvasWrapper');
+
+        let activeImg = new Image();
+
+        function formatSize(bytes) {
+            if (!bytes) return '-';
+            const units = ['B', 'KB', 'MB'];
+            let i = 0;
+            while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+            return bytes.toFixed(1) + ' ' + units[i];
+        }
+
+        document.body.ondragover = (e) => e.preventDefault();
+        document.body.ondrop = (e) => {
+            e.preventDefault();
+            if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
+        };
+
+        fileInput.onchange = (e) => handleFile(e.target.files[0]);
+
+        function handleFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            document.getElementById('origSize').innerText = formatSize(file.size);
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                activeImg.onload = update;
+                activeImg.src = e.target.result;
+                wrapper.style.display = 'block';
+                emptyState.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('mode').onchange = (e) => {
+            const isPct = e.target.value === 'pct';
+            document.getElementById('pctGroup').classList.toggle('hidden', !isPct);
+            document.getElementById('pxGroup').classList.toggle('hidden', isPct);
+            update();
+        };
+
+        document.getElementById('format').onchange = (e) => {
+            document.getElementById('qGroup').classList.toggle('hidden', e.target.value === 'image/png');
+            update();
+        };
+
+        ['scaleRange', 'wPx', 'hPx', 'quality'].forEach(id => {
+            document.getElementById(id).addEventListener('input', update);
+        });
+
+        function update() {
+            if (!activeImg.src) return;
+            const mode = document.getElementById('mode').value;
+            const format = document.getElementById('format').value;
+            const quality = document.getElementById('quality').value / 100;
+
+            document.getElementById('pctVal').innerText = document.getElementById('scaleRange').value;
+            document.getElementById('qVal').innerText = document.getElementById('quality').value;
+
+            let w, h;
+            if (mode === 'pct') {
+                const pct = document.getElementById('scaleRange').value / 100;
+                w = activeImg.width * pct;
+                h = activeImg.height * pct;
+            } else {
+                const tw = parseInt(document.getElementById('wPx').value);
+                const th = parseInt(document.getElementById('hPx').value);
+                if (tw && !th) { w = tw; h = activeImg.height * (tw / activeImg.width); }
+                else if (th && !tw) { h = th; w = activeImg.width * (th / activeImg.height); }
+                else { w = tw || activeImg.width; h = th || activeImg.height; }
+            }
+
+            canvas.width = w;
+            canvas.height = h;
+            ctx.drawImage(activeImg, 0, 0, w, h);
+            document.getElementById('dimBadge').innerText = `${Math.round(w)} × ${Math.round(h)} PX`;
+
+            canvas.toBlob((blob) => {
+                document.getElementById('newSize').innerText = formatSize(blob.size);
+                window.currentBlob = blob;
+            }, format, quality);
+        }
+
+        document.getElementById('resetBtn').onclick = () => {
+            fileInput.value = "";
+            activeImg = new Image();
+            wrapper.style.display = 'none';
+            emptyState.style.display = 'block';
+            document.getElementById('origSize').innerText = '-';
+            document.getElementById('newSize').innerText = '-';
+            document.getElementById('wPx').value = "";
+            document.getElementById('hPx').value = "";
+            document.getElementById('scaleRange').value = 80;
+            document.getElementById('pctVal').innerText = "80";
+        };
+
+        document.getElementById('dlBtn').onclick = () => {
+            if (!window.currentBlob) return;
+            const format = document.getElementById('format').value;
+            const ext = format.split('/')[1].replace('jpeg', 'jpg');
+            const link = document.createElement('a');
+            link.download = `resizepics-${Date.now()}.${ext}`;
+            link.href = URL.createObjectURL(window.currentBlob);
+            link.click();
+        };
+    </script>
+
+</body>
+
+</html>
